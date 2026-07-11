@@ -1,0 +1,34 @@
+[
+  {
+    "coin": "BTC",
+    "px": "50000",
+    "sz": "0.1",
+    "side": "B",
+    "time": 1722470400000,
+    "startPosition": "0",
+    "dir": "Open Long",
+    "closedPnl": "0",
+    "hash": "0xabc",
+    "oid": 1,
+    "tid": 1,
+    "crossed": true,
+    "fee": "2.5",
+    "feeToken": "USDC"
+  },
+  {
+    "coin": "BTC",
+    "px": "52000",
+    "sz": "0.05",
+    "side": "A",
+    "time": 1722556800000,
+    "startPosition": "0.1",
+    "dir": "Close Long",
+    "closedPnl": "100",
+    "hash": "0xdef",
+    "oid": 2,
+    "tid": 2,
+    "crossed": true,
+    "fee": "1.3",
+    "feeToken": "USDC"
+  }
+]
