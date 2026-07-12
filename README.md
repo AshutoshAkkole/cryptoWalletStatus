@@ -26,15 +26,17 @@ cp .env.example .env
 
 ```env
 HUGGINGFACE_API_KEY=hf_your_token_here
-HUGGINGFACE_MODEL=HuggingFaceH4/zephyr-7b-beta
+HUGGINGFACE_MODEL=Qwen/Qwen2.5-7B-Instruct:fastest
 ```
 
 ### Hugging Face setup
 
 1. Create a free account at [huggingface.co](https://huggingface.co)
-2. Generate an API token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
+2. Generate an API token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) (enable **Make calls to Inference Providers**)
 3. If using a gated model, accept the model license on its Hugging Face page
 4. Paste the token into `.env` as `HUGGINGFACE_API_KEY`
+
+The app uses Hugging Face's current **Inference Providers** router (`router.huggingface.co`), not the deprecated `api-inference.huggingface.co` endpoint.
 
 **Note:** Free-tier models may take 10–20 seconds to load on first request (503 response with retry).
 
@@ -99,7 +101,7 @@ curl -X POST http://localhost:3000/api/token/chainlink/insight \
   },
   "model": {
     "provider": "huggingface",
-    "model": "HuggingFaceH4/zephyr-7b-beta"
+    "model": "Qwen/Qwen2.5-7B-Instruct:fastest"
   }
 }
 ```

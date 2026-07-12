@@ -6,7 +6,8 @@ dotenv.config();
 const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
   HUGGINGFACE_API_KEY: z.string().optional(),
-  HUGGINGFACE_MODEL: z.string().default('HuggingFaceH4/zephyr-7b-beta'),
+  HUGGINGFACE_MODEL: z.string().default('Qwen/Qwen2.5-7B-Instruct:fastest'),
+  HUGGINGFACE_API_URL: z.string().default('https://router.huggingface.co/v1'),
   COINGECKO_BASE_URL: z.string().default('https://api.coingecko.com/api/v3'),
   HYPERLIQUID_API_URL: z.string().default('https://api.hyperliquid.xyz/info'),
 });

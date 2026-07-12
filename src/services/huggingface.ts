@@ -42,8 +42,12 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-interface HFTextGenerationResponse {
-  generated_text?: string;
+interface HFChatCompletionResponse {
+  choices?: Array<{
+    message?: {
+      content?: string;
+    };
+  }>;
   error?: string;
   estimated_time?: number;
 }
@@ -54,29 +58,47 @@ export async function generateInsight(prompt: string): Promise<{ insight: TokenI
   }
 
   const model = env.HUGGINGFACE_MODEL;
-  const url = `https://api-inference.huggingface.co/models/${model}`;
+  const url = `${env.HUGGINGFACE_API_URL}/chat/completions`;
 
   let lastError: Error | null = null;
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.HUGGINGFACE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        inputs: prompt,
-        parameters: {
-          max_new_tokens: 256,
-          return_full_text: false,
-          temperature: 0.3,
+    let response: Response;
+
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.HUGGINGFACE_API_KEY}`,
+          'Content-Type': 'application/json',
         },
-      }),
-    });
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a crypto market analyst. Respond with only valid JSON matching the requested schema.',
+            },
+            { role: 'user', content: prompt },
+          ],
+          max_tokens: 256,
+          temperature: 0.3,
+        }),
+      });
+    } catch (error) {
+      throw new AppError('Failed to connect to Hugging Face API', 502, {
+        cause: error instanceof Error ? error.message : String(error),
+      });
+    }
 
     if (response.status === 503) {
-      const body = (await response.json()) as HFTextGenerationResponse;
+      let body: HFChatCompletionResponse = {};
+      try {
+        body = (await response.json()) as HFChatCompletionResponse;
+      } catch {
+        // ignore parse errors on retryable response
+      }
       const waitMs = (body.estimated_time ?? 10) * 1000;
       lastError = new AppError('AI model is loading. Please retry shortly.', 503);
       await sleep(Math.min(waitMs, 20000));
@@ -88,9 +110,8 @@ export async function generateInsight(prompt: string): Promise<{ insight: TokenI
       throw new AppError(`Hugging Face API error: ${response.status}`, 502, body);
     }
 
-    const data = (await response.json()) as HFTextGenerationResponse[] | HFTextGenerationResponse;
-    const generated =
-      Array.isArray(data) ? data[0]?.generated_text : data.generated_text;
+    const data = (await response.json()) as HFChatCompletionResponse;
+    const generated = data.choices?.[0]?.message?.content;
 
     if (!generated) {
       throw new AppError('Empty response from AI model', 502);
