@@ -1,4 +1,4 @@
-# DappLooker Token Insight & HyperLiquid PnL Backend
+# Token Insight & HyperLiquid PnL Backend
 
 Backend API for crypto token AI insights (CoinGecko + Hugging Face) and HyperLiquid wallet daily PnL analytics.
 

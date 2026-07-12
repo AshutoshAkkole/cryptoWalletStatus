@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { env } from '../config/env';
 import { AppError } from '../types/responses';
 
-// Assignment-required insight shape
+// Token insight response schema
 export const insightSchema = z.object({
   reasoning: z.string().min(1),
   sentiment: z.enum(['Bullish', 'Bearish', 'Neutral']),

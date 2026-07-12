@@ -47,7 +47,7 @@ async function fetchJson<T>(url: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-// Map CoinGecko response to assignment response shape
+// Map CoinGecko response to API response shape
 function mapMarketData(data: CoinGeckoCoinResponse, vsCurrency: string): TokenMarketData {
   const md = data.market_data;
   return {

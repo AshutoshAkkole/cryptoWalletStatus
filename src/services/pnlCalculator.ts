@@ -182,7 +182,7 @@ export function calculateDailyPnl(input: PnlCalculatorInput): HyperliquidPnlResp
     const currentUnrealized = computeUnrealizedSnapshot(positions, closePricesByCoinDay, day);
     const unrealizedChange = currentUnrealized.minus(prevUnrealized);
 
-    // Assignment formula: net = realized + unrealized − fees + funding
+    // Net PnL: realized + unrealized − fees + funding
     const net = realized.plus(unrealizedChange).minus(fees).plus(fundingAmount);
     equity = equity.plus(net);
 

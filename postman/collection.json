@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "DappLooker Backend API",
+    "name": "Crypto Wallet Status API",
     "description": "Token Insight & HyperLiquid PnL APIs",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

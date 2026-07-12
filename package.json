@@ -1,7 +1,7 @@
 {
   "name": "crypto-wallet-status",
   "version": "1.0.0",
-  "description": "DappLooker Token Insight & HyperLiquid PnL Backend",
+  "description": "Token Insight & HyperLiquid PnL Backend",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
