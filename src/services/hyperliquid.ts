@@ -18,6 +18,7 @@ interface UserFundingResponse {
   };
 }
 
+// All HyperLiquid read queries go through POST /info with a type field
 async function postInfo<T>(body: Record<string, unknown>): Promise<T> {
   let response: Response;
 
@@ -44,6 +45,7 @@ async function postInfo<T>(body: Record<string, unknown>): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// Paginate fills — API returns max 2000 per batch, 10000 total
 export async function fetchUserFillsByTime(
   user: string,
   startTime: number,
@@ -118,6 +120,7 @@ export async function fetchCandleSnapshot(
   });
 }
 
+// Build map of YYYY-MM-DD → daily close price for a coin
 export async function fetchDailyClosePrices(
   coin: string,
   startTime: number,

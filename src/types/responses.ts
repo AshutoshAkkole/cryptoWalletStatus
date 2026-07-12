@@ -1,3 +1,4 @@
+// Typed HTTP error with status code for the global error handler
 export class AppError extends Error {
   constructor(
     message: string,

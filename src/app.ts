@@ -7,6 +7,7 @@ const app = express();
 
 app.use(express.json());
 
+// Liveness probe for Docker / health checks
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
@@ -14,6 +15,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/token', tokenInsightRouter);
 app.use('/api/hyperliquid', hyperliquidPnlRouter);
 
+// Must be registered last to catch errors from routes above
 app.use(errorHandler);
 
 export default app;

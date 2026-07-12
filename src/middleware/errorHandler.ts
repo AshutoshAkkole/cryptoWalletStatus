@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../types/responses';
 
+// Central error handler — maps thrown errors to HTTP responses
 export function errorHandler(
   err: Error,
   _req: Request,
@@ -28,6 +29,7 @@ export function errorHandler(
   res.status(500).json({ error: 'Internal server error' });
 }
 
+// Wraps async route handlers so rejections reach errorHandler
 export function asyncHandler(
   fn: (req: Request, res: Response, next: NextFunction) => Promise<void>,
 ) {

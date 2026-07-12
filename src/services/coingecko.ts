@@ -47,6 +47,7 @@ async function fetchJson<T>(url: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// Map CoinGecko response to assignment response shape
 function mapMarketData(data: CoinGeckoCoinResponse, vsCurrency: string): TokenMarketData {
   const md = data.market_data;
   return {
@@ -57,6 +58,7 @@ function mapMarketData(data: CoinGeckoCoinResponse, vsCurrency: string): TokenMa
   };
 }
 
+// Summarize price history for the AI prompt
 function summarizeHistory(chart: CoinGeckoMarketChartResponse, days: number) {
   const prices = chart.prices.map(([, price]) => price);
   if (prices.length === 0) {
@@ -85,6 +87,7 @@ export async function fetchTokenData(
   historyDays = 30,
 ): Promise<TokenData> {
   const baseUrl = env.COINGECKO_BASE_URL;
+  // Trim payload — skip tickers, community, developer data
   const coinUrl = `${baseUrl}/coins/${encodeURIComponent(tokenId)}?localization=false&tickers=false&community_data=false&developer_data=false`;
   const coin = await fetchJson<CoinGeckoCoinResponse>(coinUrl);
 
@@ -104,6 +107,7 @@ export async function fetchTokenData(
   };
 }
 
+// Structured prompt instructing the model to return JSON only
 export function buildInsightPrompt(token: TokenData): string {
   const { market_data: md, historySummary } = token;
 

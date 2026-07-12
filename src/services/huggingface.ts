@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { env } from '../config/env';
 import { AppError } from '../types/responses';
 
+// Assignment-required insight shape
 export const insightSchema = z.object({
   reasoning: z.string().min(1),
   sentiment: z.enum(['Bullish', 'Bearish', 'Neutral']),
@@ -9,6 +10,7 @@ export const insightSchema = z.object({
 
 export type TokenInsight = z.infer<typeof insightSchema>;
 
+// Extract JSON from raw model text (handles markdown code fences)
 export function extractJsonFromText(text: string): unknown {
   const trimmed = text.trim();
 
@@ -92,6 +94,7 @@ export async function generateInsight(prompt: string): Promise<{ insight: TokenI
       });
     }
 
+    // Model cold-start — wait and retry
     if (response.status === 503) {
       let body: HFChatCompletionResponse = {};
       try {

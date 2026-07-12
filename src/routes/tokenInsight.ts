@@ -12,6 +12,7 @@ const insightBodySchema = z.object({
 
 const router = Router();
 
+// POST /api/token/:id/insight — CoinGecko data + AI sentiment
 router.post(
   '/:id/insight',
   asyncHandler(async (req, res) => {
@@ -22,7 +23,9 @@ router.post(
 
     const body = insightBodySchema.parse(req.body ?? {});
 
+    // Step 1: fetch market data from CoinGecko
     const tokenData = await fetchTokenData(tokenId, body.vs_currency, body.history_days);
+    // Step 2: build prompt and call Hugging Face
     const prompt = buildInsightPrompt(tokenData);
     const { insight, model } = await generateInsight(prompt);
 

@@ -23,6 +23,7 @@ export function endOfDayUTC(date: Date): Date {
   );
 }
 
+// Convert fill/funding timestamp to UTC date string for grouping
 export function getDayKey(timestampMs: number): string {
   return formatDateUTC(new Date(timestampMs));
 }

@@ -18,7 +18,7 @@ import {
 import { toDecimal, toNumber } from '../utils/decimal';
 
 const MAX_RANGE_DAYS = 90;
-const LOOKBACK_MS = 365 * 24 * 60 * 60 * 1000;
+const LOOKBACK_MS = 365 * 24 * 60 * 60 * 1000; // fetch older fills to reconstruct positions at range start
 
 const querySchema = z.object({
   start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -27,6 +27,7 @@ const querySchema = z.object({
 
 const router = Router();
 
+// GET /api/hyperliquid/:wallet/pnl?start=&end= — daily PnL breakdown
 router.get(
   '/:wallet/pnl',
   asyncHandler(async (req, res) => {
@@ -49,6 +50,7 @@ router.get(
     const fetchStartMs = Math.max(0, startMs - LOOKBACK_MS);
     const lastApiCall = new Date().toISOString();
 
+    // Parallel fetch: trades, funding, and current account value
     const [fills, funding, clearinghouse] = await Promise.all([
       fetchUserFillsByTime(wallet, fetchStartMs, endMs),
       fetchUserFunding(wallet, startMs, endMs),
@@ -57,6 +59,7 @@ router.get(
 
     const rangeFills = fills.filter((f) => f.time >= startMs && f.time <= endMs);
 
+    // 404 when wallet has no activity and no account balance
     if (rangeFills.length === 0 && funding.length === 0) {
       const hasAccountValue = toDecimal(clearinghouse.marginSummary.accountValue).gt(0);
       if (!hasAccountValue) {
@@ -76,6 +79,7 @@ router.get(
       notes.push('HyperLiquid returns at most 10,000 recent fills; older activity may be omitted.');
     }
 
+    // Fetch daily close prices per coin for unrealized PnL mark-to-market
     const candleStartMs = fetchStartMs;
     await Promise.all(
       [...coins].map(async (coin) => {
@@ -91,6 +95,8 @@ router.get(
     );
 
     const currentEquity = toDecimal(clearinghouse.marginSummary.accountValue);
+
+    // First pass with zero equity to compute total net PnL in the range
     const preliminary = calculateDailyPnl({
       wallet,
       start: query.start,
@@ -103,9 +109,11 @@ router.get(
       notes,
     });
 
+    // Back-calculate starting equity: current value minus net change over range
     const totalNetInRange = toDecimal(preliminary.summary.net_pnl_usd);
     const startingEquity = toNumber(currentEquity.minus(totalNetInRange));
 
+    // Second pass with correct starting equity for rolling equity_usd
     const result = calculateDailyPnl({
       wallet,
       start: query.start,

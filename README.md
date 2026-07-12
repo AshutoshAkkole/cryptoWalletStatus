@@ -27,6 +27,7 @@ cp .env.example .env
 ```env
 HUGGINGFACE_API_KEY=hf_your_token_here
 HUGGINGFACE_MODEL=Qwen/Qwen2.5-7B-Instruct:fastest
+HUGGINGFACE_API_URL=https://router.huggingface.co/v1
 ```
 
 ### Hugging Face setup
@@ -110,8 +111,10 @@ curl -X POST http://localhost:3000/api/token/chainlink/insight \
 
 Fetches wallet activity and computes daily realized/unrealized PnL, fees, funding, and equity.
 
+**Example wallet:** The address below appears in [HyperLiquid's public API documentation](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint) (sample `vaultDetails` response). It is a publicly listed example address on the HyperLiquid network — safe to use for testing this endpoint; no private keys or personal data are involved.
+
 ```bash
-curl "http://localhost:3000/api/hyperliquid/0xWALLET_ADDRESS/pnl?start=2025-01-01&end=2025-01-07"
+curl "http://localhost:3000/api/hyperliquid/0x005844b2ffb2e122cf4244be7dbcb4f84924907c/pnl?start=2025-01-01&end=2025-01-07"
 ```
 
 **Query parameters:**

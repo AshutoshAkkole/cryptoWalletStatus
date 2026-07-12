@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 dotenv.config();
 
+// Validate env at startup so misconfiguration fails fast
 const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
   HUGGINGFACE_API_KEY: z.string().optional(),

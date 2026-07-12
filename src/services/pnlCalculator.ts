@@ -9,11 +9,12 @@ type FundingEntry = {
   delta: { usdc: string };
 };
 
+// Update position ledger after a single fill (weighted avg entry, long/short aware)
 export function applyFill(positions: Map<string, PositionState>, fill: HyperliquidFill): void {
   const coin = fill.coin;
   const sz = toDecimal(fill.sz);
   const px = toDecimal(fill.px);
-  const signedDelta = fill.side === 'B' ? sz : sz.negated();
+  const signedDelta = fill.side === 'B' ? sz : sz.negated(); // B = buy, A = sell
 
   const current = positions.get(coin) ?? {
     size: new Decimal(0),
@@ -39,6 +40,7 @@ export function applyFill(positions: Map<string, PositionState>, fill: Hyperliqu
     (oldSize.isNegative() && signedDelta.isNegative());
 
   if (sameDirection) {
+    // Adding to position — recalculate weighted average entry
     const totalCost = oldSize.abs().times(current.entryPrice).plus(signedDelta.abs().times(px));
     const newEntry = totalCost.div(newSize.abs());
     positions.set(coin, { size: newSize, entryPrice: newEntry });
@@ -53,9 +55,11 @@ export function applyFill(positions: Map<string, PositionState>, fill: Hyperliqu
     return;
   }
 
+  // Reducing position — entry price of remainder stays the same
   positions.set(coin, { size: newSize, entryPrice: current.entryPrice });
 }
 
+// Replay all fills up to a timestamp to get open positions at that moment
 export function replayPositions(
   fills: HyperliquidFill[],
   upToMs: number,
@@ -72,6 +76,7 @@ export function replayPositions(
   return positions;
 }
 
+// Total unrealized PnL at end of day: sum of size × (close − entry) per open position
 export function computeUnrealizedSnapshot(
   positions: Map<string, PositionState>,
   closePrices: Map<string, string>,
@@ -153,6 +158,7 @@ export function calculateDailyPnl(input: PnlCalculatorInput): HyperliquidPnlResp
 
   const daily: DailyPnlRow[] = [];
   let equity = toDecimal(startingEquity);
+  // Baseline unrealized at day before range start (for daily delta calculation)
   let prevUnrealized = computeUnrealizedSnapshot(
     replayPositions(fills, dateToMs(start) - 1),
     closePricesByCoinDay,
@@ -176,6 +182,7 @@ export function calculateDailyPnl(input: PnlCalculatorInput): HyperliquidPnlResp
     const currentUnrealized = computeUnrealizedSnapshot(positions, closePricesByCoinDay, day);
     const unrealizedChange = currentUnrealized.minus(prevUnrealized);
 
+    // Assignment formula: net = realized + unrealized − fees + funding
     const net = realized.plus(unrealizedChange).minus(fees).plus(fundingAmount);
     equity = equity.plus(net);
 

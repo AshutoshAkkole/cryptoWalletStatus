@@ -11,7 +11,7 @@
     },
     {
       "key": "wallet",
-      "value": "0x0000000000000000000000000000000000000000"
+      "value": "0x005844b2ffb2e122cf4244be7dbcb4f84924907c"
     }
   ],
   "item": [
@@ -19,8 +19,10 @@
       "name": "Health Check",
       "request": {
         "method": "GET",
+        "header": [],
         "url": "{{baseUrl}}/health"
-      }
+      },
+      "response": []
     },
     {
       "name": "Token Insight - Chainlink",
@@ -34,10 +36,16 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"vs_currency\": \"usd\",\n  \"history_days\": 30\n}"
+          "raw": "{\n  \"vs_currency\": \"usd\",\n  \"history_days\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/api/token/chainlink/insight"
-      }
+      },
+      "response": []
     },
     {
       "name": "Token Insight - Bitcoin",
@@ -51,25 +59,40 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"vs_currency\": \"usd\",\n  \"history_days\": 7\n}"
+          "raw": "{\n  \"vs_currency\": \"usd\",\n  \"history_days\": 7\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/api/token/bitcoin/insight"
-      }
+      },
+      "response": []
     },
     {
       "name": "HyperLiquid Daily PnL",
       "request": {
         "method": "GET",
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/hyperliquid/{{wallet}}/pnl?start=2025-01-01&end=2025-01-07",
-          "host": ["{{baseUrl}}"],
+          "host": ["localhost"],
+          "port": "3000",
           "path": ["api", "hyperliquid", "{{wallet}}", "pnl"],
           "query": [
-            { "key": "start", "value": "2025-01-01" },
-            { "key": "end", "value": "2025-01-07" }
+            {
+              "key": "start",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "end",
+              "value": "2025-01-07"
+            }
           ]
         }
-      }
+      },
+      "response": []
     }
   ]
 }

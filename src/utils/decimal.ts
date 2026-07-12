@@ -1,5 +1,6 @@
 import Decimal from 'decimal.js';
 
+// HyperLiquid returns amounts as strings — use Decimal to avoid float drift
 export function toDecimal(value: string | number): Decimal {
   return new Decimal(value || 0);
 }
